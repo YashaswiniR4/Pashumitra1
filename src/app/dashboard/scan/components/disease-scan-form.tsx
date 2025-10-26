@@ -48,8 +48,6 @@ export default function DiseaseScanForm() {
     setFeedbackSubmitted(false);
 
     try {
-      // In a real app, we would get the scanId from the Firestore write operation.
-      // For now, we'll generate a temporary one for the client.
       const scanId = `scan_${Date.now()}`; 
       const aiResult = await detectDisease(preview);
       setResult({ ...aiResult, scanId });
@@ -71,8 +69,6 @@ export default function DiseaseScanForm() {
   const handleFeedbackSubmit = async (feedbackData: FeedbackData) => {
     if (!result) return;
     
-    // This is a placeholder for a real implementation
-    // In a real app you'd get the user from firebase auth
     const placeholderUserId = 'user_placeholder_123';
 
     try {

@@ -158,6 +158,17 @@
         "specialization": {
           "type": "string",
           "description": "Area of specialization of the veterinarian."
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Indicates if the veterinarian is currently online and available for consultations."
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
         }
       },
       "required": [
@@ -170,40 +181,34 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Consultation",
       "type": "object",
-      "description": "Represents a consultation between a farmer and a veterinarian.",
+      "description": "Represents a consultation session between a farmer and a veterinarian.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Consultation entity."
-        },
-        "farmerId": {
-          "type": "string",
-          "description": "Reference to the Farmer. (Relationship: Farmer 1:N Consultation)"
-        },
-        "veterinarianId": {
-          "type": "string",
-          "description": "Reference to the Veterinarian. (Relationship: Veterinarian 1:N Consultation)"
-        },
-        "animalId": {
-          "type": "string",
-          "description": "Reference to the Animal. (Relationship: Animal 1:N Consultation)"
-        },
-        "consultationDate": {
-          "type": "string",
-          "description": "Date and time of the consultation.",
-          "format": "date-time"
-        },
-        "notes": {
-          "type": "string",
-          "description": "Notes from the veterinarian regarding the consultation."
+        "id": { "type": "string", "description": "Unique identifier for the Consultation entity." },
+        "farmerId": { "type": "string", "description": "Reference to the Farmer." },
+        "doctorId": { "type": "string", "description": "Reference to the Veterinarian." },
+        "scanId": { "type": "string", "description": "Reference to the disease scan that initiated the consultation." },
+        "status": { "type": "string", "enum": ["requested", "active", "completed", "cancelled"], "description": "The current status of the consultation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when the consultation was created." },
+        "videoSessionUrl": { "type": "string", "format": "uri", "description": "URL for the video call session." },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "senderId": { "type": "string", "description": "ID of the message sender (farmer or doctor)." },
+              "text": { "type": "string", "description": "The content of the message." },
+              "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the message was sent." }
+            },
+            "required": ["senderId", "text", "timestamp"]
+          }
         }
       },
       "required": [
         "id",
         "farmerId",
-        "veterinarianId",
-        "animalId",
-        "consultationDate"
+        "doctorId",
+        "status",
+        "createdAt"
       ]
     },
     "ForumPost": {
@@ -344,4 +349,3 @@
     "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-related data and denormalization where needed to avoid complex security rules and `get()` calls. The structure also supports secure `list` operations and maintains data integrity.\n\n*   `/farmers/{farmerId}`: Stores farmer profiles. This collection is the root for farmer-owned data.\n*   `/farmers/{farmerId}/animals/{animalId}`: Stores animal details, nested under the farmer. This structure clearly represents the 1:N relationship between farmers and their animals.\n*   `/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}`: Stores disease predictions for each animal. This is nested under the animal, maintaining a clear hierarchy.\n*   `/veterinarians/{veterinarianId}`: Stores veterinarian profiles. Veterinarians have global access to their own profiles.\n*   `/consultations/{consultationId}`: Stores consultations. This collection uses a top-level collection to simplify queries and access for both farmers and veterinarians.\n*   `/forumPosts/{postId}`: A top-level collection for all forum posts makes it easy to query and display a list of all posts. Security rules can still be applied to control who can create or modify posts.\n*   `/forumPosts/{postId}/replies/{replyId}`: Nesting replies within a post document simplifies fetching all replies for a given post and aligns with the natural data hierarchy.\n*   `/vaccinations/{vaccinationId}`: A top-level collection for all vaccination reminders makes it easy for a scheduled Cloud Function to query all upcoming due dates across all farmers without needing complex, multi-level queries.\n\n**Authorization Independence:**\nAuthorization independence is achieved through path-based ownership for farmer-related data. For example, animals and disease predictions are stored under the farmer's document, eliminating the need for `get()` calls in security rules to verify ownership. Consultations are stored in a top-level collection, but the `farmerId` and `veterinarianId` fields within each consultation document allow for secure filtering and access control based on the authenticated user's ID."
   }
 }
-    
