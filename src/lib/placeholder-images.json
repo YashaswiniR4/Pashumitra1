@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cow-1",
+      "description": "A healthy brown cow in a field.",
+      "imageUrl": "https://images.unsplash.com/photo-1710015456770-32aa574c04e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxicm93biUyMGNvd3xlbnwwfHx8fDE3NjE0NTY1Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "brown cow"
+    },
+    {
+      "id": "goat-1",
+      "description": "A white goat with skin irritation on its back.",
+      "imageUrl": "https://images.unsplash.com/photo-1644445844153-04de8a44adb4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3aGl0ZSUyMGdvYXR8ZW58MHx8fHwxNzYxNDczMTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "white goat"
+    },
+    {
+      "id": "sheep-1",
+      "description": "A sheep with a noticeable limp.",
+      "imageUrl": "https://images.unsplash.com/photo-1677576811569-33934044d6ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxncmF6aW5nJTIwc2hlZXB8ZW58MHx8fHwxNzYxNDczMTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grazing sheep"
+    },
+    {
+      "id": "cow-2",
+      "description": "A black and white cow with a swollen leg.",
+      "imageUrl": "https://images.unsplash.com/photo-1657285210810-658f6f2d6336?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxob2xzdGVpbiUyMGNvd3xlbnwwfHx8fDE3NjE0NTg0OTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "holstein cow"
+    },
+    {
+      "id": "cow-3",
+      "description": "A close-up of a cow's eye showing signs of infection.",
+      "imageUrl": "https://images.unsplash.com/photo-1605379245481-d0dbbe0a00ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb3clMjBleWV8ZW58MHx8fHwxNzYxNDczMTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cow eye"
+    }
+  ]
 }
