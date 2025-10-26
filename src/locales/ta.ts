@@ -5,6 +5,7 @@ export const translations = {
     getStarted: "தொடங்கவும்",
     selectLanguage: "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
     proceed: "தொடரவும்",
+    welcomeDescription: "நோய்களைக் கண்டறியவும், நிபுணர் ஆலோசனைகளைப் பெறவும், மற்றும் கால்நடை மருத்துவர்களுடன் இணையவும்-அனைத்தும் ஒரே இடத்தில்.",
 
     // Sidebar
     dashboard: "டாஷ்போர்டு",

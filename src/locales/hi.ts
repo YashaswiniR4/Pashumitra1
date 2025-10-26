@@ -5,6 +5,7 @@ export const translations = {
     getStarted: "शुरू करें",
     selectLanguage: "अपनी भाषा चुनें",
     proceed: "आगे बढ़ें",
+    welcomeDescription: "बीमारियों का पता लगाएं, विशेषज्ञ की सलाह लें, और पशु चिकित्सकों से जुड़ें—सब कुछ एक ही स्थान पर।",
 
     // Sidebar
     dashboard: "डैशबोर्ड",

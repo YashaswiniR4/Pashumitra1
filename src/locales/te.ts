@@ -5,6 +5,7 @@ export const translations = {
     getStarted: "ప్రారంభించండి",
     selectLanguage: "మీ భాషను ఎంచుకోండి",
     proceed: "కొనసాగండి",
+    welcomeDescription: "వ్యాధులను గుర్తించండి, నిపుణుల సలహా పొందండి మరియు పశువైద్యులతో కనెక్ట్ అవ్వండి-అన్నీ ఒకే చోట.",
 
     // Sidebar
     dashboard: "డాష్‌బోర్డ్",

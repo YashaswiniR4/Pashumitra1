@@ -1,10 +1,14 @@
 
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
+import { useLanguage } from '@/context/language-context';
 
 export default function WelcomePage() {
+    const { t } = useLanguage();
   return (
     <div className="flex h-screen w-full items-center justify-center bg-background p-4 relative overflow-hidden">
         <div 
@@ -17,16 +21,16 @@ export default function WelcomePage() {
       <Card className="relative z-10 flex w-full max-w-md flex-col items-center justify-center p-8 text-center shadow-2xl rounded-2xl">
         <Icons.logo className="h-20 w-20 mb-4 text-primary" />
         <h1 className="font-headline text-4xl font-bold text-foreground">
-          PashuMitra AI
+          {t('appTitle')}
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
-          Your AI-powered livestock health assistant.
+          {t('appSlogan')}
         </p>
         <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-          Detect diseases, get expert advice, and connect with veterinarians—all in one place.
+          {t('welcomeDescription')}
         </p>
         <Button asChild size="lg" className="mt-8 rounded-full">
-          <Link href="/dashboard">Get Started</Link>
+          <Link href="/dashboard">{t('getStarted')}</Link>
         </Button>
       </Card>
     </div>

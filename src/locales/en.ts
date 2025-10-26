@@ -5,6 +5,7 @@ export const translations = {
     getStarted: "Get Started",
     selectLanguage: "Select Your Language",
     proceed: "Proceed",
+    welcomeDescription: "Detect diseases, get expert advice, and connect with veterinarians—all in one place.",
 
     // Sidebar
     dashboard: "Dashboard",
