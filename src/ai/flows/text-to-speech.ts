@@ -4,17 +4,12 @@
  * @fileOverview Converts text to speech using a Genkit flow.
  *
  * - textToSpeech - A function that takes a string and returns audio data.
- * - TextToSpeechOutput - The return type for the textToSpeech function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
-
-export const TextToSpeechOutputSchema = z.object({
-    media: z.string().describe('The base64 encoded audio data as a data URI.'),
-});
-export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
+import { TextToSpeechOutputSchema, type TextToSpeechOutput } from './text-to-speech.types';
 
 async function toWav(
     pcmData: Buffer,

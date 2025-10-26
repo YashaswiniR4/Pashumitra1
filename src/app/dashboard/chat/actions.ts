@@ -2,7 +2,8 @@
 "use server";
 
 import { askPashuAI, type AIChatbotAssistantOutput } from "@/ai/flows/ai-chatbot-assistant";
-import { textToSpeech, type TextToSpeechOutput } from "@/ai/flows/text-to-speech";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { type TextToSpeechOutput } from "@/ai/flows/text-to-speech.types";
 
 export type AskQuestionResult = AIChatbotAssistantOutput & {
     audioData: TextToSpeechOutput | null;
@@ -24,4 +25,3 @@ export async function askQuestion(
     throw new Error("Failed to get answer from AI assistant.");
   }
 }
-
