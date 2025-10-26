@@ -103,6 +103,26 @@
           "type": "string",
           "description": "URL of the image used for the prediction.",
           "format": "uri"
+        },
+        "feedback": {
+            "type": "object",
+            "description": "User feedback on the AI prediction.",
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": ["Correct", "Partially Correct", "Wrong"],
+                    "description": "User's rating of the prediction accuracy."
+                },
+                "comment": {
+                    "type": "string",
+                    "description": "Optional user comment for additional feedback."
+                },
+                "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Timestamp when the feedback was submitted."
+                }
+            }
         }
       },
       "required": [
