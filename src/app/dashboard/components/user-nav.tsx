@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,34 +20,20 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import Link from "next/link";
-
-
-const notifications = [
-  {
-    title: "Foot Rot Alert!",
-    description: "High humidity detected. Check your sheep for early signs.",
-    time: "15m ago",
-    read: false,
-    icon: ShieldAlert,
-    iconColor: "text-yellow-500",
-  },
-  {
-    title: "New Recommendation",
-    description: "AI analysis complete for your new herd.",
-    time: "1h ago",
-    read: false,
-  },
-  {
-    title: "System Update",
-    description: "PashuMitra AI has been updated to v1.2.",
-    time: "1d ago",
-    read: true,
-  },
-];
+import { useCollection, useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemo } from "react";
 
 
 export function UserNav() {
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const firestore = useFirestore();
+  const alertsQuery = useMemo(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'alerts');
+  }, [firestore]);
+
+  const { data: notifications, isLoading } = useCollection(alertsQuery);
+  const unreadCount = notifications?.filter(n => !n.read).length || 0;
   
   return (
     <div className="flex items-center gap-2">
@@ -62,14 +50,16 @@ export function UserNav() {
         <PopoverContent align="end" className="w-80 p-0">
             <div className="p-3 font-medium border-b">Notifications</div>
             <div className="flex flex-col">
-              {notifications.map((notification, index) => (
-                <div key={index} className={`p-3 border-b text-sm hover:bg-muted ${!notification.read ? 'bg-primary/5' : ''}`}>
+              {isLoading && <div className="p-4 text-sm text-muted-foreground">Loading...</div>}
+              {!isLoading && notifications?.length === 0 && <div className="p-4 text-sm text-muted-foreground">No new notifications.</div>}
+              {notifications?.map((notification) => (
+                <div key={notification.id} className={`p-3 border-b text-sm hover:bg-muted ${!notification.read ? 'bg-primary/5' : ''}`}>
                     <div className="flex items-start gap-3">
-                      {notification.icon && <notification.icon className={`h-5 w-5 mt-0.5 ${notification.iconColor}`} />}
+                      <ShieldAlert className={`h-5 w-5 mt-0.5 text-yellow-500`} />
                       <div className="flex-1">
                         <p className="font-semibold">{notification.title}</p>
-                        <p className="text-muted-foreground">{notification.description}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+                        <p className="text-muted-foreground">{notification.message}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{new Date(notification.createdAt?.toDate()).toLocaleTimeString()}</p>
                       </div>
                       {!notification.read && <div className="h-2.5 w-2.5 rounded-full bg-primary mt-1.5"></div>}
                     </div>

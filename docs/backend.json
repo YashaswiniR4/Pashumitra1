@@ -1,7 +1,7 @@
+
 {
   "entities": {
     "Livestock": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Livestock",
       "type": "object",
       "description": "Represents an individual animal in the livestock.",
@@ -47,7 +47,6 @@
       ]
     },
     "Farmer": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Farmer",
       "type": "object",
       "description": "Represents a farmer using the app.",
@@ -83,7 +82,6 @@
       ]
     },
     "HealthRecord": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "HealthRecord",
       "type": "object",
       "description": "Represents a health record for a specific animal.",
@@ -128,7 +126,6 @@
       ]
     },
     "Veterinarian": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Veterinarian",
       "type": "object",
       "description": "Represents a veterinarian connected to the app.",
@@ -153,6 +150,10 @@
           "type": "string",
           "description": "Email address of the veterinarian.",
           "format": "email"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Indicates if the veterinarian is currently online and available for consultations."
         }
       },
       "required": [
@@ -160,7 +161,252 @@
         "name",
         "contactNumber",
         "specialization",
-        "email"
+        "email",
+        "online"
+      ]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "type": "object",
+      "description": "Represents a post in the community forum.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the forum post."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the forum post."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main content/body of the post."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "The ID of the user who created the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the post was created."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags associated with the post for categorization."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "authorId",
+        "createdAt"
+      ]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "type": "object",
+      "description": "Represents a reply to a forum post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the reply."
+        },
+        "postId": {
+          "type": "string",
+          "description": "The ID of the post this reply belongs to."
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the reply."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "The ID of the user who wrote the reply."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the reply was created."
+        }
+      },
+      "required": [
+        "id",
+        "postId",
+        "content",
+        "authorId",
+        "createdAt"
+      ]
+    },
+    "Vaccination": {
+      "title": "Vaccination",
+      "type": "object",
+      "description": "Represents a vaccination reminder for a specific animal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the vaccination record."
+        },
+        "livestockId": {
+          "type": "string",
+          "description": "The ID of the animal to be vaccinated."
+        },
+        "vaccineName": {
+          "type": "string",
+          "description": "The name of the vaccine."
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the vaccination is due."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Upcoming",
+            "Due Soon",
+            "Overdue",
+            "Completed"
+          ],
+          "description": "The status of the vaccination reminder."
+        }
+      },
+      "required": [
+        "id",
+        "livestockId",
+        "vaccineName",
+        "dueDate",
+        "status"
+      ]
+    },
+    "Consultation": {
+      "title": "Consultation",
+      "type": "object",
+      "description": "Represents a consultation session between a farmer and a veterinarian.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the consultation."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "The ID of the farmer initiating the consultation."
+        },
+        "veterinarianId": {
+          "type": "string",
+          "description": "The ID of the veterinarian in the consultation."
+        },
+        "scanId": {
+          "type": "string",
+          "description": "The ID of the scan that led to this consultation."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "active",
+            "completed",
+            "cancelled"
+          ],
+          "description": "The current status of the consultation."
+        },
+        "videoSessionUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL for the video call session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the consultation was created."
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "veterinarianId",
+        "scanId",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message within a consultation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "consultationId": {
+          "type": "string",
+          "description": "The ID of the consultation this message belongs to."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "The ID of the user who sent the message."
+        },
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "id",
+        "consultationId",
+        "senderId",
+        "text",
+        "timestamp"
+      ]
+    },
+    "Alert": {
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents a disease alert or notification.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the alert."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the alert."
+        },
+        "message": {
+          "type": "string",
+          "description": "The detailed message of the alert."
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "description": "The severity level of the alert."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the alert was created."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "message",
+        "severity",
+        "createdAt"
       ]
     }
   },
@@ -171,84 +417,65 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/farmers/{farmerId}",
-        "definition": {
-          "entityName": "Farmer",
-          "schema": {
-            "$ref": "#/backend/entities/Farmer"
-          },
-          "description": "Stores farmer profiles. The document ID is the Firebase Auth UID.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The Firebase Auth UID of the farmer."
-            }
-          ]
-        }
+    "/farmers/{farmerId}": {
+      "schema": {
+        "$ref": "#/entities/Farmer"
       },
-      {
-        "path": "/farmers/{farmerId}/livestock/{livestockId}",
-        "definition": {
-          "entityName": "Livestock",
-          "schema": {
-            "$ref": "#/backend/entities/Livestock"
-          },
-          "description": "Stores livestock information for each farmer. Includes denormalized 'farmerId' for authorization independence.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The Firebase Auth UID of the farmer."
-            },
-            {
-              "name": "livestockId",
-              "description": "The unique identifier of the livestock."
-            }
-          ]
-        }
+      "description": "Stores farmer profiles."
+    },
+    "/veterinarians/{veterinarianId}": {
+      "schema": {
+        "$ref": "#/entities/Veterinarian"
       },
-      {
-        "path": "/farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId}",
-        "definition": {
-          "entityName": "HealthRecord",
-          "schema": {
-            "$ref": "#/backend/entities/HealthRecord"
-          },
-          "description": "Stores health records for each livestock. Includes denormalized 'livestockId' and 'vetId' for authorization independence.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The Firebase Auth UID of the farmer."
-            },
-            {
-              "name": "livestockId",
-              "description": "The unique identifier of the livestock."
-            },
-            {
-              "name": "healthRecordId",
-              "description": "The unique identifier of the health record."
-            }
-          ]
-        }
+      "description": "Stores veterinarian profiles."
+    },
+    "/farmers/{farmerId}/livestock/{livestockId}": {
+      "schema": {
+        "$ref": "#/entities/Livestock"
       },
-      {
-        "path": "/veterinarians/{veterinarianId}",
-        "definition": {
-          "entityName": "Veterinarian",
-          "schema": {
-            "$ref": "#/backend/entities/Veterinarian"
-          },
-          "description": "Stores veterinarian profiles. Accessible to admins and, potentially, farmers (read-only) via secure list rules.",
-          "params": [
-            {
-              "name": "veterinarianId",
-              "description": "The unique identifier of the veterinarian."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to securely manage farmer, livestock, health record, and veterinarian data for the PashuMitra AI application. It prioritizes authorization independence and simplifies security rules. The Farmer collection stores farmer profiles. Livestock are stored in subcollections under each farmer, ensuring clear ownership. Health Records are further nested under each livestock, maintaining a consistent hierarchical structure. Veterinarians are stored in a top-level collection.\n\nTo ensure Authorization Independence (CRITICAL), the `farmerId` is included within each Livestock document. This eliminates the need for security rules to perform `get()` operations on parent `Farmer` documents to authorize access to livestock data. Similarly, `livestockId` and `vetId` are stored within the HealthRecord to denote the Livestock and Veterinarian associated to each record.\n\nThis design supports the required QAPs (Rules are not Filters) by:\n\n*   Segregation: Data with different access requirements are stored in separate collections/subcollections. Farmer data is separated from Veterinarian data.\n*   Ownership: Livestock and HealthRecord data are owned by farmers through the `/farmers/{farmerId}/livestock/{livestockId}` and `/farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId}` paths, simplifying ownership-based security rules."
+      "description": "Stores livestock for a specific farmer."
+    },
+    "/farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId}": {
+      "schema": {
+        "$ref": "#/entities/HealthRecord"
+      },
+      "description": "Stores health records for a specific animal."
+    },
+    "/forumPosts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/ForumPost"
+      },
+      "description": "Top-level collection for all forum posts."
+    },
+    "/forumPosts/{postId}/replies/{replyId}": {
+      "schema": {
+        "$ref": "#/entities/ForumReply"
+      },
+      "description": "Sub-collection for replies to a specific forum post."
+    },
+    "/vaccinations/{vaccinationId}": {
+      "schema": {
+        "$ref": "#/entities/Vaccination"
+      },
+      "description": "Top-level collection for all vaccination reminders."
+    },
+    "/consultations/{consultationId}": {
+      "schema": {
+        "$ref": "#/entities/Consultation"
+      },
+      "description": "Top-level collection for all consultation sessions."
+    },
+    "/consultations/{consultationId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Sub-collection for messages within a consultation."
+    },
+    "/alerts/{alertId}": {
+      "schema": {
+        "$ref": "#/entities/Alert"
+      },
+      "description": "Top-level collection for all disease alerts and notifications."
+    }
   }
 }
