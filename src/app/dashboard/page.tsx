@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -10,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { AccuracyChart } from "./components/accuracy-chart";
 import { DiseaseChart } from "./components/disease-chart";
+import { useLanguage } from "@/context/language-context";
 
 const historyData = [
   {
@@ -53,10 +56,12 @@ const getConfidenceBadgeVariant = (confidence: number) => {
 };
 
 export default function DashboardPage() {
+  const { t } = useLanguage();
+
   return (
     <>
       <PageHeader
-        title="Dashboard"
+        title={t('dashboard')}
         description="An overview of your livestock's health analytics."
       />
 
