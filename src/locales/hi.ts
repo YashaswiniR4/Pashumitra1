@@ -15,4 +15,22 @@ export const translations = {
     recommendations: "सिफारिशें",
     forum: "मंच",
     vaccinations: "टीकाकरण",
+
+    // Dashboard Page
+    dashboardDescription: "आपके पशुधन के स्वास्थ्य विश्लेषण का एक अवलोकन।",
+    totalScans: "कुल स्कैन",
+    fromLastMonth: "पिछले महीने से +15%",
+    aiAccuracy: "एआई सटीकता",
+    basedOnUserFeedback: "उपयोगकर्ता प्रतिक्रिया के आधार पर",
+    commonAilments: "आम बीमारियाँ",
+    mostDetectedDisease: "सबसे अधिक पहचानी गई बीमारी",
+    recentHealthHistory: "हाल का स्वास्थ्य इतिहास",
+    recentScansDescription: "आपके पशुधन के सबसे हाल के स्वास्थ्य स्कैन का एक लॉग।",
+    image: "छवि",
+    date: "तारीख",
+    animal: "पशु",
+    aiPrediction: "एआई भविष्यवाणी",
+    confidence: "आत्मविश्वास",
+    actions: "कार्रवाइयाँ",
+    viewDetails: "विवरण देखें",
 };

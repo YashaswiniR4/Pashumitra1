@@ -62,38 +62,38 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title={t('dashboard')}
-        description="An overview of your livestock's health analytics."
+        description={t('dashboardDescription')}
       />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('totalScans')}</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">120</div>
-            <p className="text-xs text-muted-foreground">+15% from last month</p>
+            <p className="text-xs text-muted-foreground">{t('fromLastMonth')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">AI Accuracy</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('aiAccuracy')}</CardTitle>
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">92%</div>
-            <p className="text-xs text-muted-foreground">Based on user feedback</p>
+            <p className="text-xs text-muted-foreground">{t('basedOnUserFeedback')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Common Ailments</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('commonAilments')}</CardTitle>
             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Lumpy Skin</div>
-            <p className="text-xs text-muted-foreground">Most detected disease</p>
+            <p className="text-xs text-muted-foreground">{t('mostDetectedDisease')}</p>
           </CardContent>
         </Card>
       </div>
@@ -109,19 +109,19 @@ export default function DashboardPage() {
       
        <Card>
         <CardHeader>
-            <CardTitle>Recent Health History</CardTitle>
-            <CardDescription>A log of the most recent health scans for your livestock.</CardDescription>
+            <CardTitle>{t('recentHealthHistory')}</CardTitle>
+            <CardDescription>{t('recentScansDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="hidden sm:table-cell">Image</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Animal</TableHead>
-                <TableHead>AI Prediction</TableHead>
-                <TableHead className="text-right">Confidence</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('image')}</TableHead>
+                <TableHead>{t('date')}</TableHead>
+                <TableHead>{t('animal')}</TableHead>
+                <TableHead>{t('aiPrediction')}</TableHead>
+                <TableHead className="text-right">{t('confidence')}</TableHead>
+                <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -149,7 +149,7 @@ export default function DashboardPage() {
                     <Button asChild variant="ghost" size="icon">
                       <Link href={`/dashboard/history/${item.id}`}>
                         <Eye className="h-4 w-4" />
-                        <span className="sr-only">View Details</span>
+                        <span className="sr-only">{t('viewDetails')}</span>
                       </Link>
                     </Button>
                   </TableCell>

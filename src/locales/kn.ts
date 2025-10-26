@@ -15,4 +15,22 @@ export const translations = {
     recommendations: "ಶಿಫಾರಸುಗಳು",
     forum: "ವೇದಿಕೆ",
     vaccinations: "ಲಸಿಕೆಗಳು",
+
+    // Dashboard Page
+    dashboardDescription: "ನಿಮ್ಮ ಜಾನುವಾರುಗಳ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಣೆಯ ಒಂದು ಅವಲೋಕನ.",
+    totalScans: "ಒಟ್ಟು ಸ್ಕ್ಯಾನ್‌ಗಳು",
+    fromLastMonth: "ಕಳೆದ ತಿಂಗಳಿಂದ +15%",
+    aiAccuracy: "AI ನಿಖರತೆ",
+    basedOnUserFeedback: "ಬಳಕೆದಾರರ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಆಧರಿಸಿ",
+    commonAilments: "ಸಾಮಾನ್ಯ ಕಾಯಿಲೆಗಳು",
+    mostDetectedDisease: "ಹೆಚ್ಚು ಪತ್ತೆಯಾದ ರೋಗ",
+    recentHealthHistory: "ಇತ್ತೀಚಿನ ಆರೋಗ್ಯ ಇತಿಹಾಸ",
+    recentScansDescription: "ನಿಮ್ಮ ಜಾನುವಾರುಗಳ ಇತ್ತೀಚಿನ ಆರೋಗ್ಯ ಸ್ಕ್ಯಾನ್‌ಗಳ ದಾಖಲೆ.",
+    image: "ಚಿತ್ರ",
+    date: "ದಿನಾಂಕ",
+    animal: "ಪ್ರಾಣಿ",
+    aiPrediction: "AI ಭವಿಷ್ಯವಾಣಿ",
+    confidence: "ವಿಶ್ವಾಸ",
+    actions: "ಕ್ರಿಯೆಗಳು",
+    viewDetails: "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
 };
