@@ -71,6 +71,10 @@
           "type": "string",
           "description": "Email address of the farmer.",
           "format": "email"
+        },
+        "language": {
+          "type": "string",
+          "description": "The user's preferred language code (e.g., en, hi, te)."
         }
       },
       "required": [
@@ -411,6 +415,25 @@
         "severity",
         "createdAt"
       ]
+    },
+    "Translation": {
+      "title": "Translation",
+      "type": "object",
+      "description": "Stores key-value pairs for UI string translations.",
+      "properties": {
+        "appTitle": { "type": "string" },
+        "appSlogan": { "type": "string" },
+        "getStarted": { "type": "string" },
+        "selectLanguage": { "type": "string" },
+        "proceed": { "type": "string" },
+        "dashboard": { "type": "string" },
+        "scanAnimal": { "type": "string" },
+        "healthHistory": { "type": "string" },
+        "askPashuAI": { "type": "string" },
+        "recommendations": { "type": "string" },
+        "forum": { "type": "string" },
+        "vaccinations": { "type": "string" }
+      }
     }
   },
   "auth": {
@@ -479,6 +502,12 @@
         "$ref": "#/entities/Alert"
       },
       "description": "Top-level collection for all disease alerts and notifications."
+    },
+    "/translations/{langCode}": {
+      "schema": {
+        "$ref": "#/entities/Translation"
+      },
+      "description": "Stores UI text translations for different languages."
     }
   }
 }

@@ -17,50 +17,53 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const menuItems = [
-  {
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    label: "Dashboard",
-  },
-  {
-    href: "/dashboard/scan",
-    icon: ScanLine,
-    label: "Scan Animal",
-  },
-  {
-    href: "/dashboard/history",
-    icon: History,
-    label: "Health History",
-  },
-  {
-    href: "/dashboard/chat",
-    icon: MessageCircle,
-    label: "Ask Pashu AI",
-  },
-  {
-    href: "/dashboard/recommendations",
-    icon: BrainCircuit,
-    label: "Recommendations",
-  },
-  {
-    href: "/dashboard/forum",
-    icon: Users,
-    label: "Forum",
-  },
-  {
-    href: "/dashboard/vaccinations",
-    icon: CalendarClock,
-    label: "Vaccinations",
-  },
-];
+import { useLanguage } from "@/context/language-context";
 
 export function MainNav({
   className,
   pathname,
   ...props
 }: React.HTMLAttributes<HTMLElement> & { pathname: string }) {
+  const { t } = useLanguage();
+
+  const menuItems = [
+    {
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      label: t('dashboard'),
+    },
+    {
+      href: "/dashboard/scan",
+      icon: ScanLine,
+      label: t('scanAnimal'),
+    },
+    {
+      href: "/dashboard/history",
+      icon: History,
+      label: t('healthHistory'),
+    },
+    {
+      href: "/dashboard/chat",
+      icon: MessageCircle,
+      label: t('askPashuAI'),
+    },
+    {
+      href: "/dashboard/recommendations",
+      icon: BrainCircuit,
+      label: t('recommendations'),
+    },
+    {
+      href: "/dashboard/forum",
+      icon: Users,
+      label: t('forum'),
+    },
+    {
+      href: "/dashboard/vaccinations",
+      icon: CalendarClock,
+      label: t('vaccinations'),
+    },
+  ];
+
   return (
     <nav className={cn("p-2", className)} {...props}>
       <SidebarMenu>
@@ -81,5 +84,3 @@ export function MainNav({
     </nav>
   );
 }
-
-    

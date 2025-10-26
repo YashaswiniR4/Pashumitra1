@@ -1,0 +1,17 @@
+
+export const translations = {
+    appTitle: "पशुमित्र एआई",
+    appSlogan: "आपका एआई-संचालित पशुधन स्वास्थ्य सहायक।",
+    getStarted: "शुरू करें",
+    selectLanguage: "अपनी भाषा चुनें",
+    proceed: "आगे बढ़ें",
+
+    // Sidebar
+    dashboard: "डैशबोर्ड",
+    scanAnimal: "पशु को स्कैन करें",
+    healthHistory: "स्वास्थ्य इतिहास",
+    askPashuAI: "पशु एआई से पूछें",
+    recommendations: "सिफारिशें",
+    forum: "मंच",
+    vaccinations: "टीकाकरण",
+};
