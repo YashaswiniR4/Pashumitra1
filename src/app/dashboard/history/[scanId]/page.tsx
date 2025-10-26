@@ -15,35 +15,35 @@ const historyData = [
   {
     id: "scan_001",
     date: "2024-07-15",
-    image: PlaceHolderImages[0],
+    image: PlaceHolderImages.find(p => p.id === 'cow-1'),
     animalType: "Cow",
     predictions: [{ disease: "Lumpy Skin Disease", confidence: 0.89 }, { disease: "Dermatitis", confidence: 0.72 }],
   },
   {
     id: "scan_002",
     date: "2024-07-12",
-    image: PlaceHolderImages[1],
+    image: PlaceHolderImages.find(p => p.id === 'sick-goat-1'),
     animalType: "Goat",
     predictions: [{ disease: "Orf Virus", confidence: 0.76 }],
   },
   {
     id: "scan_003",
     date: "2024-07-10",
-    image: PlaceHolderImages[2],
+    image: PlaceHolderImages.find(p => p.id === 'sheep-1'),
     animalType: "Sheep",
     predictions: [{ disease: "Foot Rot", confidence: 0.95 }],
   },
   {
     id: "scan_004",
     date: "2024-07-05",
-    image: PlaceHolderImages[3],
+    image: PlaceHolderImages.find(p => p.id === 'cow-with-calf'),
     animalType: "Cow",
     predictions: [{ disease: "Mastitis", confidence: 0.82 }],
   },
   {
     id: "scan_005",
     date: "2024-06-28",
-    image: PlaceHolderImages[4],
+    image: PlaceHolderImages.find(p => p.id === 'cow-2'),
     animalType: "Cow",
     predictions: [{ disease: "Pinkeye", confidence: 0.91 }],
   },
@@ -52,7 +52,7 @@ const historyData = [
 export default function ScanDetailPage({ params }: { params: { scanId: string } }) {
   const scan = historyData.find(item => item.id === params.scanId);
 
-  if (!scan) {
+  if (!scan || !scan.image) {
     notFound();
   }
 
