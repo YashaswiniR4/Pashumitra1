@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "Farmer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Farmer",
+      "type": "object",
+      "description": "Represents a farmer using the PashuMitra AI application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Farmer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the farmer."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the farmer."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the farmer."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the farmer.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phoneNumber"
+      ]
+    },
+    "Animal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Animal",
+      "type": "object",
+      "description": "Represents livestock animal details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Animal entity."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the Farmer. (Relationship: Farmer 1:N Animal)"
+        },
+        "species": {
+          "type": "string",
+          "description": "Species of the animal (e.g., cow, goat, sheep)."
+        },
+        "breed": {
+          "type": "string",
+          "description": "Breed of the animal."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the animal."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth of the animal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "species"
+      ]
+    },
+    "DiseasePrediction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiseasePrediction",
+      "type": "object",
+      "description": "Represents an AI disease prediction for an animal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DiseasePrediction entity."
+        },
+        "animalId": {
+          "type": "string",
+          "description": "Reference to the Animal. (Relationship: Animal 1:N DiseasePrediction)"
+        },
+        "predictionDate": {
+          "type": "string",
+          "description": "Date and time when the prediction was made.",
+          "format": "date-time"
+        },
+        "predictedDisease": {
+          "type": "string",
+          "description": "Name of the disease predicted by the AI."
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "Confidence score of the AI's prediction (0-1)."
+        },
+        "imageURL": {
+          "type": "string",
+          "description": "URL of the image used for the prediction.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "animalId",
+        "predictionDate",
+        "predictedDisease",
+        "confidenceScore"
+      ]
+    },
+    "Veterinarian": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Veterinarian",
+      "type": "object",
+      "description": "Represents a veterinarian in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Veterinarian entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the veterinarian."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the veterinarian."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the veterinarian."
+        },
+        "specialization": {
+          "type": "string",
+          "description": "Area of specialization of the veterinarian."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phoneNumber"
+      ]
+    },
+    "Consultation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Consultation",
+      "type": "object",
+      "description": "Represents a consultation between a farmer and a veterinarian.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Consultation entity."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the Farmer. (Relationship: Farmer 1:N Consultation)"
+        },
+        "veterinarianId": {
+          "type": "string",
+          "description": "Reference to the Veterinarian. (Relationship: Veterinarian 1:N Consultation)"
+        },
+        "animalId": {
+          "type": "string",
+          "description": "Reference to the Animal. (Relationship: Animal 1:N Consultation)"
+        },
+        "consultationDate": {
+          "type": "string",
+          "description": "Date and time of the consultation.",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes from the veterinarian regarding the consultation."
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "veterinarianId",
+        "animalId",
+        "consultationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/farmers/{farmerId}",
+        "definition": {
+          "entityName": "Farmer",
+          "schema": {
+            "$ref": "#/backend/entities/Farmer"
+          },
+          "description": "Stores farmer profiles. Root for farmer-owned data.",
+          "params": [
+            {
+              "name": "farmerId",
+              "description": "The unique identifier for the farmer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farmers/{farmerId}/animals/{animalId}",
+        "definition": {
+          "entityName": "Animal",
+          "schema": {
+            "$ref": "#/backend/entities/Animal"
+          },
+          "description": "Stores animal details, nested under the farmer. Represents the 1:N relationship between farmers and their animals.",
+          "params": [
+            {
+              "name": "farmerId",
+              "description": "The unique identifier for the farmer."
+            },
+            {
+              "name": "animalId",
+              "description": "The unique identifier for the animal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}",
+        "definition": {
+          "entityName": "DiseasePrediction",
+          "schema": {
+            "$ref": "#/backend/entities/DiseasePrediction"
+          },
+          "description": "Stores disease predictions for each animal. Nested under the animal, maintaining a clear hierarchy.",
+          "params": [
+            {
+              "name": "farmerId",
+              "description": "The unique identifier for the farmer."
+            },
+            {
+              "name": "animalId",
+              "description": "The unique identifier for the animal."
+            },
+            {
+              "name": "diseasePredictionId",
+              "description": "The unique identifier for the disease prediction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/veterinarians/{veterinarianId}",
+        "definition": {
+          "entityName": "Veterinarian",
+          "schema": {
+            "$ref": "#/backend/entities/Veterinarian"
+          },
+          "description": "Stores veterinarian profiles. Veterinarians have global access to their own profiles.",
+          "params": [
+            {
+              "name": "veterinarianId",
+              "description": "The unique identifier for the veterinarian."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/consultations/{consultationId}",
+        "definition": {
+          "entityName": "Consultation",
+          "schema": {
+            "$ref": "#/backend/entities/Consultation"
+          },
+          "description": "Stores consultations. A top-level collection to simplify queries and access for both farmers and veterinarians.",
+          "params": [
+            {
+              "name": "consultationId",
+              "description": "The unique identifier for the consultation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-related data and denormalization where needed to avoid complex security rules and `get()` calls. The structure also supports secure `list` operations and maintains data integrity.\n\n*   `/farmers/{farmerId}`: Stores farmer profiles. This collection is the root for farmer-owned data.\n*   `/farmers/{farmerId}/animals/{animalId}`: Stores animal details, nested under the farmer. This structure clearly represents the 1:N relationship between farmers and their animals.\n*   `/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}`: Stores disease predictions for each animal. This is nested under the animal, maintaining a clear hierarchy.\n*   `/veterinarians/{veterinarianId}`: Stores veterinarian profiles. Veterinarians have global access to their own profiles.\n*   `/consultations/{consultationId}`: Stores consultations. This collection uses a top-level collection to simplify queries and access for both farmers and veterinarians.\n\n**Authorization Independence:**\nAuthorization independence is achieved through path-based ownership for farmer-related data. For example, animals and disease predictions are stored under the farmer's document, eliminating the need for `get()` calls in security rules to verify ownership. Consultations are stored in a top-level collection, but the `farmerId` and `veterinarianId` fields within each consultation document allow for secure filtering and access control based on the authenticated user's ID.\n\n**QAPs (Rules are not Filters):**\nThe structure supports secure `list` operations by segregating data based on ownership. A farmer can only list animals and disease predictions that belong to them, as they are nested under their respective farmer document. Similarly, a veterinarian can list consultations where they are the assigned veterinarian by querying the top-level `/consultations` collection with a `where` clause on the `veterinarianId` field. This approach ensures that rules are not used as filters, as the data structure itself enforces access control."
+  }
+}
