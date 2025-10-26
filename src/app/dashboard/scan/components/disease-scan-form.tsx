@@ -133,7 +133,7 @@ export default function DiseaseScanForm() {
                     <AlertTitle>Disclaimer</AlertTitle>
                     <AlertDescription>
                         This is an AI-generated prediction. Always consult a qualified veterinarian for an accurate diagnosis.
-                    </AI-generated-description>
+                    </AlertDescription>
                 </Alert>
               </CardContent>
               <CardFooter>
