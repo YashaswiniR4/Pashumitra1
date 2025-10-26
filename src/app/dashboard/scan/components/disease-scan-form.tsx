@@ -8,11 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle } from "lucide-react";
+import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle, MessageSquare } from "lucide-react";
 import type { DetectLivestockDiseaseOutput } from "@/ai/flows/image-based-disease-detection";
 import { detectDisease, saveFeedback } from "../actions";
 import { FeedbackForm, type FeedbackData } from "./feedback-form";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function DiseaseScanForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -104,7 +106,7 @@ export default function DiseaseScanForm() {
           <CardContent className="space-y-6">
             {preview ? (
               <div className="relative group w-full aspect-video rounded-lg overflow-hidden border">
-                <Image src={preview} alt="Livestock preview" layout="fill" objectFit="contain" />
+                <Image src={preview} alt="Livestock preview" fill objectFit="contain" />
                 <Button
                   type="button"
                   variant="destructive"
@@ -134,7 +136,7 @@ export default function DiseaseScanForm() {
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" disabled={!file || isLoading}>
-              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Stethoscope className="mr-2 h-4 w-4" />}
               {isLoading ? "Analyzing..." : "Detect Disease"}
             </Button>
           </CardFooter>
@@ -189,11 +191,36 @@ export default function DiseaseScanForm() {
                   </AlertDescription>
               </Alert>
             </CardContent>
-            <CardFooter>
-                <Button className="w-full">
-                  <Stethoscope className="mr-2 h-4 w-4" />
-                  Contact a Veterinarian
-              </Button>
+            <CardFooter className="flex-col items-stretch gap-4">
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button className="w-full">
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Consult a Veterinarian
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                        <DialogTitle>Find a Veterinarian</DialogTitle>
+                        <DialogDescription>
+                            Searching for available veterinarians to assist you. This feature is coming soon!
+                        </DialogDescription>
+                        </DialogHeader>
+                        <div className="py-4">
+                            <div className="flex items-center space-x-4">
+                                <Avatar>
+                                    <AvatarImage src="https://picsum.photos/seed/doc1/100/100" alt="Dr. Sharma" data-ai-hint="doctor portrait" />
+                                    <AvatarFallback>DS</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <p className="font-semibold">Dr. Anjali Sharma</p>
+                                    <p className="text-sm text-muted-foreground">Connecting...</p>
+                                </div>
+                                <Loader2 className="ml-auto h-5 w-5 animate-spin text-muted-foreground" />
+                            </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </CardFooter>
           </Card>
           
