@@ -8,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle, MessageSquare } from "lucide-react";
+import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle, MessageSquare, BriefcaseMedical } from "lucide-react";
 import type { DetectLivestockDiseaseOutput } from "@/ai/flows/image-based-disease-detection";
 import { detectDisease, saveFeedback } from "../actions";
 import { FeedbackForm, type FeedbackData } from "./feedback-form";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 
 export default function DiseaseScanForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -24,6 +26,14 @@ export default function DiseaseScanForm() {
   const [error, setError] = useState<string | null>(null);
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
+
+  const vetsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'vets');
+  }, [firestore]);
+
+  const { data: vets, isLoading: vetsLoading } = useCollection(vetsQuery);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -50,7 +60,7 @@ export default function DiseaseScanForm() {
     setFeedbackSubmitted(false);
 
     try {
-      const scanId = `scan_${Date.now()}`; 
+      const scanId = `scan_${Date.now()}`;
       const aiResult = await detectDisease(preview);
       setResult({ ...aiResult, scanId });
     } catch (err) {
@@ -199,25 +209,40 @@ export default function DiseaseScanForm() {
                             Consult a Veterinarian
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px]">
+                    <DialogContent className="sm:max-w-lg">
                         <DialogHeader>
                         <DialogTitle>Find a Veterinarian</DialogTitle>
                         <DialogDescription>
-                            Searching for available veterinarians to assist you. This feature is coming soon!
+                            Select an available veterinarian to start a consultation.
                         </DialogDescription>
                         </DialogHeader>
-                        <div className="py-4">
-                            <div className="flex items-center space-x-4">
-                                <Avatar>
-                                    <AvatarImage src="https://picsum.photos/seed/doc1/100/100" alt="Dr. Sharma" data-ai-hint="doctor portrait" />
-                                    <AvatarFallback>DS</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <p className="font-semibold">Dr. Anjali Sharma</p>
-                                    <p className="text-sm text-muted-foreground">Connecting...</p>
+                        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                            {vetsLoading && (
+                                <div className="flex items-center justify-center p-8">
+                                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                                 </div>
-                                <Loader2 className="ml-auto h-5 w-5 animate-spin text-muted-foreground" />
-                            </div>
+                            )}
+                            {!vetsLoading && vets && vets.length === 0 && (
+                                <div className="text-center text-muted-foreground p-8">
+                                    <BriefcaseMedical className="mx-auto h-12 w-12 text-gray-400" />
+                                    <h3 className="mt-2 text-sm font-medium">No Veterinarians Available</h3>
+                                    <p className="mt-1 text-sm">Please check back later.</p>
+                                </div>
+                            )}
+                            {!vetsLoading && vets && vets.map((vet: any) => (
+                                <div key={vet.id} className="flex items-center space-x-4 p-3 rounded-lg border hover:bg-muted">
+                                    <Avatar className="h-14 w-14 border">
+                                        <AvatarImage src={`https://picsum.photos/seed/${vet.id}/100/100`} alt={vet.name} data-ai-hint="doctor portrait" />
+                                        <AvatarFallback>{vet.name?.charAt(0) || 'V'}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <p className="font-semibold">{vet.name}</p>
+                                        <p className="text-sm text-muted-foreground">{vet.specialization}</p>
+                                        <p className="text-xs text-muted-foreground">{vet.experience || 'N/A'} years experience</p>
+                                    </div>
+                                    <Button disabled>Start Chat</Button>
+                                </div>
+                            ))}
                         </div>
                     </DialogContent>
                 </Dialog>
@@ -233,3 +258,5 @@ export default function DiseaseScanForm() {
     </div>
   );
 }
+
+    
