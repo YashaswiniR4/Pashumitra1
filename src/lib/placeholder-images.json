@@ -29,6 +29,18 @@
       "description": "A close-up of a cow's eye showing signs of infection.",
       "imageUrl": "https://images.unsplash.com/photo-1605379245481-d0dbbe0a00ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb3clMjBleWV8ZW58MHx8fHwxNzYxNDczMTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "cow eye"
+    },
+    {
+      "id": "farmer-community-1",
+      "description": "A group of farmers talking in a field.",
+      "imageUrl": "https://images.unsplash.com/photo-1596701562493-35325391c784?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYXJtZXJzJTIwdGFsa2luZ3xlbnwwfHx8fDE3NjE0NTg4ODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "farmers talking"
+    },
+    {
+      "id": "sick-goat-1",
+      "description": "A goat appearing sick or lethargic.",
+      "imageUrl": "https://images.unsplash.com/photo-1555409399-4432d039f997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzaWNrJTIwZ29hdHxlbnwwfHx8fDE3NjE0NzMwMTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sick goat"
     }
   ]
 }

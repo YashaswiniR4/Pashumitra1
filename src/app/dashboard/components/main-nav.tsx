@@ -13,6 +13,7 @@ import {
   History,
   MessageCircle,
   BrainCircuit,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,11 @@ const menuItems = [
     href: "/dashboard/recommendations",
     icon: BrainCircuit,
     label: "Recommendations",
+  },
+  {
+    href: "/dashboard/forum",
+    icon: Users,
+    label: "Forum",
   },
 ];
 

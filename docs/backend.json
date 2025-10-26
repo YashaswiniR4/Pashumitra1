@@ -205,6 +205,35 @@
         "animalId",
         "consultationDate"
       ]
+    },
+    "ForumPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ForumPost",
+      "type": "object",
+      "description": "Represents a post in the community forum.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the forum post." },
+        "title": { "type": "string", "description": "Title of the forum post." },
+        "description": { "type": "string", "description": "Main content of the post." },
+        "image": { "type": "string", "description": "URL of an optional image associated with the post.", "format": "uri" },
+        "authorId": { "type": "string", "description": "The ID of the user who created the post." },
+        "timestamp": { "type": "string", "description": "The date and time when the post was created.", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "authorId", "timestamp"]
+    },
+    "ForumReply": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ForumReply",
+      "type": "object",
+      "description": "Represents a reply to a forum post.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the reply." },
+        "postId": { "type": "string", "description": "The ID of the post this reply belongs to." },
+        "replyText": { "type": "string", "description": "The content of the reply." },
+        "userId": { "type": "string", "description": "The ID of the user who wrote the reply." },
+        "timestamp": { "type": "string", "description": "The date and time when the reply was created.", "format": "date-time" }
+      },
+      "required": ["id", "postId", "replyText", "userId", "timestamp"]
     }
   },
   "auth": {
@@ -219,35 +248,20 @@
         "path": "/farmers/{farmerId}",
         "definition": {
           "entityName": "Farmer",
-          "schema": {
-            "$ref": "#/backend/entities/Farmer"
-          },
+          "schema": { "$ref": "#/backend/entities/Farmer" },
           "description": "Stores farmer profiles. Root for farmer-owned data.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique identifier for the farmer."
-            }
-          ]
+          "params": [{ "name": "farmerId", "description": "The unique identifier for the farmer." }]
         }
       },
       {
         "path": "/farmers/{farmerId}/animals/{animalId}",
         "definition": {
           "entityName": "Animal",
-          "schema": {
-            "$ref": "#/backend/entities/Animal"
-          },
+          "schema": { "$ref": "#/backend/entities/Animal" },
           "description": "Stores animal details, nested under the farmer. Represents the 1:N relationship between farmers and their animals.",
           "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique identifier for the farmer."
-            },
-            {
-              "name": "animalId",
-              "description": "The unique identifier for the animal."
-            }
+            { "name": "farmerId", "description": "The unique identifier for the farmer." },
+            { "name": "animalId", "description": "The unique identifier for the animal." }
           ]
         }
       },
@@ -255,23 +269,12 @@
         "path": "/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}",
         "definition": {
           "entityName": "DiseasePrediction",
-          "schema": {
-            "$ref": "#/backend/entities/DiseasePrediction"
-          },
+          "schema": { "$ref": "#/backend/entities/DiseasePrediction" },
           "description": "Stores disease predictions for each animal. Nested under the animal, maintaining a clear hierarchy.",
           "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique identifier for the farmer."
-            },
-            {
-              "name": "animalId",
-              "description": "The unique identifier for the animal."
-            },
-            {
-              "name": "diseasePredictionId",
-              "description": "The unique identifier for the disease prediction."
-            }
+            { "name": "farmerId", "description": "The unique identifier for the farmer." },
+            { "name": "animalId", "description": "The unique identifier for the animal." },
+            { "name": "diseasePredictionId", "description": "The unique identifier for the disease prediction." }
           ]
         }
       },
@@ -279,35 +282,42 @@
         "path": "/veterinarians/{veterinarianId}",
         "definition": {
           "entityName": "Veterinarian",
-          "schema": {
-            "$ref": "#/backend/entities/Veterinarian"
-          },
+          "schema": { "$ref": "#/backend/entities/Veterinarian" },
           "description": "Stores veterinarian profiles. Veterinarians have global access to their own profiles.",
-          "params": [
-            {
-              "name": "veterinarianId",
-              "description": "The unique identifier for the veterinarian."
-            }
-          ]
+          "params": [{ "name": "veterinarianId", "description": "The unique identifier for the veterinarian." }]
         }
       },
       {
         "path": "/consultations/{consultationId}",
         "definition": {
           "entityName": "Consultation",
-          "schema": {
-            "$ref": "#/backend/entities/Consultation"
-          },
+          "schema": { "$ref": "#/backend/entities/Consultation" },
           "description": "Stores consultations. A top-level collection to simplify queries and access for both farmers and veterinarians.",
+          "params": [{ "name": "consultationId", "description": "The unique identifier for the consultation." }]
+        }
+      },
+      {
+        "path": "/forumPosts/{postId}",
+        "definition": {
+          "entityName": "ForumPost",
+          "schema": { "$ref": "#/backend/entities/ForumPost" },
+          "description": "Stores all forum posts in a top-level collection for easy querying.",
+          "params": [{ "name": "postId", "description": "The unique identifier for the forum post." }]
+        }
+      },
+      {
+        "path": "/forumPosts/{postId}/replies/{replyId}",
+        "definition": {
+          "entityName": "ForumReply",
+          "schema": { "$ref": "#/backend/entities/ForumReply" },
+          "description": "Stores replies as a subcollection of a forum post for clear relational structure.",
           "params": [
-            {
-              "name": "consultationId",
-              "description": "The unique identifier for the consultation."
-            }
+            { "name": "postId", "description": "The unique identifier for the forum post." },
+            { "name": "replyId", "description": "The unique identifier for the reply." }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-related data and denormalization where needed to avoid complex security rules and `get()` calls. The structure also supports secure `list` operations and maintains data integrity.\n\n*   `/farmers/{farmerId}`: Stores farmer profiles. This collection is the root for farmer-owned data.\n*   `/farmers/{farmerId}/animals/{animalId}`: Stores animal details, nested under the farmer. This structure clearly represents the 1:N relationship between farmers and their animals.\n*   `/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}`: Stores disease predictions for each animal. This is nested under the animal, maintaining a clear hierarchy.\n*   `/veterinarians/{veterinarianId}`: Stores veterinarian profiles. Veterinarians have global access to their own profiles.\n*   `/consultations/{consultationId}`: Stores consultations. This collection uses a top-level collection to simplify queries and access for both farmers and veterinarians.\n\n**Authorization Independence:**\nAuthorization independence is achieved through path-based ownership for farmer-related data. For example, animals and disease predictions are stored under the farmer's document, eliminating the need for `get()` calls in security rules to verify ownership. Consultations are stored in a top-level collection, but the `farmerId` and `veterinarianId` fields within each consultation document allow for secure filtering and access control based on the authenticated user's ID.\n\n**QAPs (Rules are not Filters):**\nThe structure supports secure `list` operations by segregating data based on ownership. A farmer can only list animals and disease predictions that belong to them, as they are nested under their respective farmer document. Similarly, a veterinarian can list consultations where they are the assigned veterinarian by querying the top-level `/consultations` collection with a `where` clause on the `veterinarianId` field. This approach ensures that rules are not used as filters, as the data structure itself enforces access control."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-related data and denormalization where needed to avoid complex security rules and `get()` calls. The structure also supports secure `list` operations and maintains data integrity.\n\n*   `/farmers/{farmerId}`: Stores farmer profiles. This collection is the root for farmer-owned data.\n*   `/farmers/{farmerId}/animals/{animalId}`: Stores animal details, nested under the farmer. This structure clearly represents the 1:N relationship between farmers and their animals.\n*   `/farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}`: Stores disease predictions for each animal. This is nested under the animal, maintaining a clear hierarchy.\n*   `/veterinarians/{veterinarianId}`: Stores veterinarian profiles. Veterinarians have global access to their own profiles.\n*   `/consultations/{consultationId}`: Stores consultations. This collection uses a top-level collection to simplify queries and access for both farmers and veterinarians.\n*   `/forumPosts/{postId}`: A top-level collection for all forum posts makes it easy to query and display a list of all posts. Security rules can still be applied to control who can create or modify posts.\n*   `/forumPosts/{postId}/replies/{replyId}`: Nesting replies within a post document simplifies fetching all replies for a given post and aligns with the natural data hierarchy.\n\n**Authorization Independence:**\nAuthorization independence is achieved through path-based ownership for farmer-related data. For example, animals and disease predictions are stored under the farmer's document, eliminating the need for `get()` calls in security rules to verify ownership. Consultations are stored in a top-level collection, but the `farmerId` and `veterinarianId` fields within each consultation document allow for secure filtering and access control based on the authenticated user's ID."
   }
 }
