@@ -20,20 +20,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import Link from "next/link";
-import { useCollection, useFirestore } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
-import { useMemo } from "react";
-
 
 export function UserNav() {
   const firestore = useFirestore();
-  const alertsQuery = useMemo(() => {
+  const alertsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'alerts');
   }, [firestore]);
 
   const { data: notifications, isLoading } = useCollection(alertsQuery);
-  const unreadCount = notifications?.filter(n => !n.read).length || 0;
+  const unreadCount = notifications?.filter(n => !(n as any).read).length || 0;
   
   return (
     <div className="flex items-center gap-2">
@@ -52,7 +50,7 @@ export function UserNav() {
             <div className="flex flex-col">
               {isLoading && <div className="p-4 text-sm text-muted-foreground">Loading...</div>}
               {!isLoading && notifications?.length === 0 && <div className="p-4 text-sm text-muted-foreground">No new notifications.</div>}
-              {notifications?.map((notification) => (
+              {notifications?.map((notification: any) => (
                 <div key={notification.id} className={`p-3 border-b text-sm hover:bg-muted ${!notification.read ? 'bg-primary/5' : ''}`}>
                     <div className="flex items-start gap-3">
                       <ShieldAlert className={`h-5 w-5 mt-0.5 text-yellow-500`} />
