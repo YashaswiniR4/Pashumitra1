@@ -10,9 +10,9 @@ import { useLanguage } from '@/context/language-context';
 const languages = [
   { code: 'en', name: 'English' },
   { code: 'hi', name: 'हिंदी (Hindi)' },
-  { code: 'te', name: 'తెలుగు (Telugu)', disabled: true },
-  { code: 'kn', name: 'ಕನ್ನಡ (Kannada)', disabled: true },
-  { code: 'ta', name: 'தமிழ் (Tamil)', disabled: true },
+  { code: 'te', name: 'తెలుగు (Telugu)' },
+  { code: 'kn', name: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'ta', name: 'தமிழ் (Tamil)' },
 ];
 
 export default function LanguageSelectionPage() {

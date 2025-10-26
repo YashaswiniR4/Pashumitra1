@@ -6,10 +6,16 @@ import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { translations as enTranslations } from '@/locales/en';
 import { translations as hiTranslations } from '@/locales/hi';
+import { translations as teTranslations } from '@/locales/te';
+import { translations as knTranslations } from '@/locales/kn';
+import { translations as taTranslations } from '@/locales/ta';
 
 const availableTranslations: Record<string, any> = {
   en: enTranslations,
   hi: hiTranslations,
+  te: teTranslations,
+  kn: knTranslations,
+  ta: taTranslations,
 };
 
 interface LanguageContextType {
