@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const LivestockRecommendationsInputSchema = z.object({
   animalType: z.string().describe('The type of livestock (e.g., cow, goat, sheep).'),
-  environment: z.string().describe('Description of the animal\u2019s environment and living conditions.'),
+  environment: z.string().describe('Description of the animal’s environment and living conditions.'),
   currentHealthPractices: z.string().describe('Current health practices and feeding habits.'),
 });
 export type LivestockRecommendationsInput = z.infer<typeof LivestockRecommendationsInputSchema>;
