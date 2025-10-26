@@ -31,9 +31,9 @@ export default function DiseaseScanForm() {
   const { user, isUserLoading } = useUser();
 
   const vetsQuery = useMemoFirebase(() => {
-    if (!firestore || isUserLoading || !user) return null;
+    if (!firestore || !user) return null;
     return collection(firestore, 'vets');
-  }, [firestore, user, isUserLoading]);
+  }, [firestore, user]);
 
   const { data: vets, isLoading: vetsLoading } = useCollection(vetsQuery);
 
