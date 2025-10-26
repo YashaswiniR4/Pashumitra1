@@ -138,31 +138,35 @@
           "type": "string",
           "description": "Full name of the veterinarian."
         },
-        "contactNumber": {
-          "type": "string",
-          "description": "Contact number of the veterinarian."
-        },
         "specialization": {
           "type": "string",
           "description": "Area of specialization of the veterinarian."
         },
-        "email": {
-          "type": "string",
-          "description": "Email address of the veterinarian.",
-          "format": "email"
+        "experience": {
+            "type": "number",
+            "description": "Years of experience."
         },
-        "online": {
-          "type": "boolean",
-          "description": "Indicates if the veterinarian is currently online and available for consultations."
+        "rating": {
+            "type": "number",
+            "description": "Average user rating (1-5)."
+        },
+        "available": {
+            "type": "boolean",
+            "description": "Indicates if the vet is currently available."
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "phone": { "type": "string" },
+            "email": { "type": "string", "format": "email" }
+          }
         }
       },
       "required": [
         "id",
         "name",
-        "contactNumber",
         "specialization",
-        "email",
-        "online"
+        "available"
       ]
     },
     "ForumPost": {
@@ -292,17 +296,22 @@
           "type": "string",
           "description": "Unique identifier for the consultation."
         },
-        "farmerId": {
+        "userId": {
           "type": "string",
           "description": "The ID of the farmer initiating the consultation."
         },
-        "veterinarianId": {
+        "vetId": {
           "type": "string",
           "description": "The ID of the veterinarian in the consultation."
         },
-        "scanId": {
+        "diseaseDetected": {
           "type": "string",
-          "description": "The ID of the scan that led to this consultation."
+          "description": "The disease that led to this consultation."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the consultation was created."
         },
         "status": {
           "type": "string",
@@ -314,24 +323,19 @@
           ],
           "description": "The current status of the consultation."
         },
-        "videoSessionUrl": {
+        "prescriptionUrl": {
           "type": "string",
           "format": "uri",
-          "description": "The URL for the video call session."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The timestamp when the consultation was created."
+          "description": "Link to the prescription file in Firebase Storage."
         }
       },
       "required": [
         "id",
-        "farmerId",
-        "veterinarianId",
-        "scanId",
-        "status",
-        "createdAt"
+        "userId",
+        "vetId",
+        "diseaseDetected",
+        "startedAt",
+        "status"
       ]
     },
     "ChatMessage": {
@@ -343,13 +347,9 @@
           "type": "string",
           "description": "Unique identifier for the message."
         },
-        "consultationId": {
+        "sender": {
           "type": "string",
-          "description": "The ID of the consultation this message belongs to."
-        },
-        "senderId": {
-          "type": "string",
-          "description": "The ID of the user who sent the message."
+          "description": "The role of the sender ('user' or 'vet')."
         },
         "text": {
           "type": "string",
@@ -363,8 +363,7 @@
       },
       "required": [
         "id",
-        "consultationId",
-        "senderId",
+        "sender",
         "text",
         "timestamp"
       ]
@@ -423,7 +422,7 @@
       },
       "description": "Stores farmer profiles."
     },
-    "/veterinarians/{veterinarianId}": {
+    "/vets/{vetId}": {
       "schema": {
         "$ref": "#/entities/Veterinarian"
       },
