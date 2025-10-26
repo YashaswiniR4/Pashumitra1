@@ -22,6 +22,20 @@ import {
 import Link from "next/link";
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection } from "firebase/firestore";
+import { cn } from "@/lib/utils";
+
+const getSeverityClass = (severity: string) => {
+  switch (severity?.toLowerCase()) {
+    case 'high':
+      return 'text-red-500';
+    case 'medium':
+      return 'text-yellow-500';
+    case 'low':
+      return 'text-blue-500';
+    default:
+      return 'text-gray-500';
+  }
+};
 
 export function UserNav() {
   const firestore = useFirestore();
@@ -54,15 +68,15 @@ export function UserNav() {
               {(areAlertsLoading || isUserLoading) && <div className="p-4 text-sm text-muted-foreground">Loading...</div>}
               {!(areAlertsLoading || isUserLoading) && notifications?.length === 0 && <div className="p-4 text-sm text-muted-foreground">No new notifications.</div>}
               {notifications?.map((notification: any) => (
-                <div key={notification.id} className={`p-3 border-b text-sm hover:bg-muted ${!notification.read ? 'bg-primary/5' : ''}`}>
+                <div key={notification.id} className={cn("p-3 border-b text-sm hover:bg-muted", !notification.read && "bg-primary/5")}>
                     <div className="flex items-start gap-3">
-                      <ShieldAlert className={`h-5 w-5 mt-0.5 text-yellow-500`} />
+                      <ShieldAlert className={cn("h-5 w-5 mt-0.5", getSeverityClass(notification.severity))} />
                       <div className="flex-1">
                         <p className="font-semibold">{notification.title}</p>
                         <p className="text-muted-foreground">{notification.message}</p>
                         <p className="text-xs text-muted-foreground mt-1">{new Date(notification.createdAt?.toDate()).toLocaleTimeString()}</p>
                       </div>
-                      {!notification.read && <div className="h-2.5 w-2.5 rounded-full bg-primary mt-1.5"></div>}
+                      {!notification.read && <div className="h-2.5 w-2.5 rounded-full bg-primary mt-1.5 shrink-0"></div>}
                     </div>
                 </div>
               ))}

@@ -394,6 +394,10 @@
           ],
           "description": "The severity level of the alert."
         },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates if the user has read the alert."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
