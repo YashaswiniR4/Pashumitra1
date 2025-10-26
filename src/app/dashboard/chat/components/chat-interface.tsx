@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Send, Mic, Loader2 } from "lucide-react";
+import { Send, Mic, Loader2, StopCircle, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
 import { askQuestion } from "../actions";
@@ -17,6 +17,7 @@ interface Message {
   id: string;
   text: string;
   sender: "user" | "ai";
+  audioData?: string | null;
 }
 
 export default function ChatInterface() {
@@ -29,6 +30,10 @@ export default function ChatInterface() {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -43,8 +48,48 @@ export default function ChatInterface() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+  
+  const handleVoiceInput = async () => {
+    if (isRecording) {
+      mediaRecorderRef.current?.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = mediaRecorder;
+        audioChunksRef.current = [];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunksRef.current.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          // Note: a more advanced implementation would use a speech-to-text API here.
+          // For this example, we'll just simulate a transcribed message.
+          setInput("(Voice input recorded, transcription pending API)");
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        setIsRecording(true);
+      } catch (error) {
+        console.error("Error accessing microphone:", error);
+        // You would show a toast or alert to the user here
+      }
+    }
+  };
+
+
+  const playAudio = (audioData: string) => {
+    if (audioRef.current) {
+      audioRef.current.src = audioData;
+      audioRef.current.play();
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent, generateAudio: boolean = false) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
@@ -54,17 +99,22 @@ export default function ChatInterface() {
       sender: "user",
     };
     setMessages((prev) => [...prev, userMessage]);
+    const currentInput = input;
     setInput("");
     setIsLoading(true);
 
     try {
-        const aiResponse = await askQuestion(input);
+        const aiResponse = await askQuestion(currentInput, generateAudio);
         const aiMessage: Message = {
             id: `ai-${Date.now()}`,
             text: aiResponse.answer,
             sender: "ai",
+            audioData: aiResponse.audioData?.media
         };
         setMessages((prev) => [...prev, aiMessage]);
+        if (aiMessage.audioData) {
+            playAudio(aiMessage.audioData);
+        }
     } catch (error) {
         const errorMessage: Message = {
             id: `err-${Date.now()}`,
@@ -99,13 +149,23 @@ export default function ChatInterface() {
               )}
               <div
                 className={cn(
-                  "max-w-md rounded-lg p-3",
+                  "max-w-md rounded-lg p-3 relative group",
                   message.sender === "user"
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary"
                 )}
               >
                 <p className="text-sm whitespace-pre-wrap">{message.text}</p>
+                 {message.sender === 'ai' && message.audioData && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute -bottom-4 -right-4 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-accent text-accent-foreground"
+                    onClick={() => playAudio(message.audioData!)}
+                  >
+                    <Volume2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
               {message.sender === "user" && (
                 <Avatar className="h-9 w-9">
@@ -131,24 +191,24 @@ export default function ChatInterface() {
         </div>
       </ScrollArea>
       <div className="border-t p-4">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
+        <form onSubmit={(e) => handleSubmit(e, true)} className="flex items-center gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your question here..."
+            placeholder="Type your question or use the mic..."
             className="flex-1"
             disabled={isLoading}
           />
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" disabled>
-                    <Mic className="h-5 w-5" />
-                    <span className="sr-only">Use voice input</span>
+                <Button type="button" variant={isRecording ? 'destructive' : 'ghost'} size="icon" className="text-muted-foreground" onClick={handleVoiceInput}>
+                    {isRecording ? <StopCircle className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                    <span className="sr-only">{isRecording ? "Stop recording" : "Use voice input"}</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Voice input coming soon!</p>
+                <p>{isRecording ? "Stop recording" : "Use voice input"}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -159,6 +219,8 @@ export default function ChatInterface() {
           </Button>
         </form>
       </div>
+      <audio ref={audioRef} className="hidden" />
     </Card>
   );
 }
+
