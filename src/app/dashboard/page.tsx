@@ -1,75 +1,156 @@
 
-import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
-import { ScanLine, History, MessageCircle, ArrowRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Eye, Activity, Target, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { AccuracyChart } from "./components/accuracy-chart";
+import { DiseaseChart } from "./components/disease-chart";
 
-const featureCards = [
+const historyData = [
   {
-    title: "Scan Animal",
-    description: "Upload a photo to detect potential diseases in your livestock.",
-    href: "/dashboard/scan",
-    icon: ScanLine,
-    color: "text-green-600",
-    bgColor: "bg-green-100",
+    id: "scan_001",
+    date: "2024-07-15",
+    image: PlaceHolderImages.find(p => p.id === 'cow-1'),
+    animalType: "Cow",
+    prediction: "Lumpy Skin Disease",
+    confidence: 0.89,
   },
   {
-    title: "Health History",
-    description: "View past scan results and track your animals' health over time.",
-    href: "/dashboard/history",
-    icon: History,
-    color: "text-blue-600",
-    bgColor: "bg-blue-100",
+    id: "scan_002",
+    date: "2024-07-12",
+    image: PlaceHolderImages.find(p => p.id === 'sick-goat-1'),
+    animalType: "Goat",
+    prediction: "Orf Virus",
+    confidence: 0.76,
   },
   {
-    title: "Ask Pashu AI",
-    description: "Get instant answers to your livestock health questions from our AI assistant.",
-    href: "/dashboard/chat",
-    icon: MessageCircle,
-    color: "text-purple-600",
-    bgColor: "bg-purple-100",
+    id: "scan_003",
+    date: "2024-07-10",
+    image: PlaceHolderImages.find(p => p.id === 'sheep-1'),
+    animalType: "Sheep",
+    prediction: "Foot Rot",
+    confidence: 0.95,
+  },
+    {
+    id: "scan_004",
+    date: "2024-07-05",
+    image: PlaceHolderImages.find(p => p.id === 'cow-with-calf'),
+    animalType: "Cow",
+    prediction: "Mastitis",
+    confidence: 0.82,
   },
 ];
+
+const getConfidenceBadgeVariant = (confidence: number) => {
+  if (confidence > 0.9) return "default";
+  if (confidence > 0.75) return "secondary";
+  return "destructive";
+};
 
 export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Welcome back, Farmer!"
-        description="Here's a quick overview of your livestock health assistant."
+        title="Dashboard"
+        description="An overview of your livestock's health analytics."
       />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {featureCards.map((card) => (
-          <Link href={card.href} key={card.title} className="group">
-            <Card className="h-full transition-all duration-300 ease-in-out group-hover:shadow-xl group-hover:-translate-y-1">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-lg font-semibold tracking-tight">
-                  {card.title}
-                </CardTitle>
-                <div className={cn("p-2 rounded-md", card.bgColor)}>
-                  <card.icon className={cn("h-6 w-6", card.color)} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  {card.description}
-                </p>
-                <div className="flex items-center text-primary font-medium text-sm mt-4">
-                  <span>Go to {card.title}</span>
-                  <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">120</div>
+            <p className="text-xs text-muted-foreground">+15% from last month</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">AI Accuracy</CardTitle>
+            <Target className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">92%</div>
+            <p className="text-xs text-muted-foreground">Based on user feedback</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Common Ailments</CardTitle>
+            <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Lumpy Skin</div>
+            <p className="text-xs text-muted-foreground">Most detected disease</p>
+          </CardContent>
+        </Card>
       </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5 mb-6">
+        <div className="lg:col-span-3">
+          <AccuracyChart />
+        </div>
+        <div className="lg:col-span-2">
+          <DiseaseChart />
+        </div>
+      </div>
+      
+       <Card>
+        <CardHeader>
+            <CardTitle>Recent Health History</CardTitle>
+            <CardDescription>A log of the most recent health scans for your livestock.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="hidden sm:table-cell">Image</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Animal</TableHead>
+                <TableHead>AI Prediction</TableHead>
+                <TableHead className="text-right">Confidence</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {historyData.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="hidden sm:table-cell">
+                    <Image
+                      src={item.image?.imageUrl || "https://picsum.photos/seed/placeholder/80/60"}
+                      alt={item.image?.description || "Animal image"}
+                      width={80}
+                      height={60}
+                      className="rounded-md object-cover"
+                      data-ai-hint={item.image?.imageHint || "animal"}
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">{item.date}</TableCell>
+                  <TableCell>{item.animalType}</TableCell>
+                  <TableCell>{item.prediction}</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={getConfidenceBadgeVariant(item.confidence)}>
+                      {(item.confidence * 100).toFixed(0)}%
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon">
+                        <Eye className="h-4 w-4" />
+                        <span className="sr-only">View Details</span>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </>
   );
 }

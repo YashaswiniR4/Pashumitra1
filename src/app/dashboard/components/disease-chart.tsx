@@ -1,0 +1,44 @@
+"use client"
+
+import { Pie, PieChart, ResponsiveContainer, Cell, Legend } from "recharts"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
+const data = [
+    { name: "Lumpy Skin", value: 400, color: "hsl(var(--chart-1))" },
+    { name: "Foot Rot", value: 300, color: "hsl(var(--chart-2))" },
+    { name: "Mastitis", value: 300, color: "hsl(var(--chart-3))" },
+    { name: "Orf Virus", value: 200, color: "hsl(var(--chart-4))" },
+]
+
+export function DiseaseChart() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Disease Distribution</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="h-[250px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                outerRadius={80}
+                fill="#8884d8"
+                dataKey="value"
+                strokeWidth={2}
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Legend iconSize={10} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
