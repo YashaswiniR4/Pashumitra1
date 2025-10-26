@@ -1,9 +1,8 @@
 export const firebaseConfig = {
-  apiKey: "AIzaSyCBiu3d7RIAq89XSXmhp_T96e0pK98PdmQ",
-  authDomain: "animal-healthcare-platform.firebaseapp.com",
-  projectId: "animal-healthcare-platform",
-  storageBucket: "animal-healthcare-platform.firebasestorage.app",
-  messagingSenderId: "385257774136",
-  appId: "1:385257774136:web:2074bd4a07db9e7e4bdacd",
-  measurementId: "G-49R01EX63E"
+  "projectId": "studio-421400160-90ac5",
+  "appId": "1:690399451014:web:230cf81f14b7d69704be07",
+  "apiKey": "AIzaSyD1-aZ052Ky-cQE03mqMKiOrVAKGZRVT1E",
+  "authDomain": "studio-421400160-90ac5.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "690399451014"
 };

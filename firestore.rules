@@ -1,140 +1,120 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset enforces a strict user-ownership model for farmers and veterinarians, ensuring data privacy and access control.
+ * @file Firestore Security Rules for PashuMitra AI
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for farmer data and their associated livestock and health records.
+ * Veterinarian data is accessible with specific read and write rules (not yet defined).
  *
  * Data Structure:
- * - /farmers/{farmerId}: Stores farmer profiles. Each farmer can only access their own profile data.
- * - /farmers/{farmerId}/animals/{animalId}: Stores animal data for each farmer. Only the farmer can manage their animals.
- * - /farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}: Stores disease predictions for each animal. Only the farmer can access these predictions.
- * - /veterinarians/{veterinarianId}: Stores veterinarian profiles. Each veterinarian can only access their own profile data.
- * - /consultations/{consultationId}: Stores consultation data. Access is controlled based on the farmerId and veterinarianId within the document.
+ * - /farmers/{farmerId}: Farmer profiles, where {farmerId} is the Firebase Auth UID.
+ * - /farmers/{farmerId}/livestock/{livestockId}: Livestock data owned by the farmer.  Each document contains a `farmerId` field.
+ * - /farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId}: Health records for livestock. Contains `livestockId` and `vetId` for denormalized access control.
+ * - /veterinarians/{veterinarianId}: Veterinarian profiles (access rules TBD).
  *
  * Key Security Decisions:
- * - Farmers can only access data associated with their own farmerId.
- * - Veterinarians can only access their own profile data.
- * - Listing of all farmers or veterinarians is disallowed to protect user privacy.
- * - Consultations can be accessed by the associated farmer or veterinarian.
- *
- * Denormalization for Authorization:
- * - The `farmerId` field in the `/animals` and `/consultations` collections is crucial for authorizing access. It avoids the need for complex `get()` calls to the `/farmers` collection.
- * - The `veterinarianId` field in the `/consultations` collection is crucial for authorizing access for veterinarians.
- *
- * Structural Segregation:
- * - Farmer-specific data (animals, disease predictions) is stored under the farmer's document to enforce ownership and simplify access control.
+ * - User data is strictly segregated based on the Firebase Auth UID.
+ * - Livestock and HealthRecord include denormalized `farmerId` and `livestockId` to avoid costly `get()` calls in security rules.
+ * - The rules explicitly deny any unauthorized access attempts, ensuring a secure-by-default posture.
+ * - All write operations are protected by authorization checks to prevent unauthorized data modification.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to farmer profiles. Only the farmer can read and write their own profile.
+     * @description Controls access to farmer profiles. Only the authenticated user can read and write their own profile.
      * @path /farmers/{farmerId}
-     * @allow (create) - Authenticated user with UID matching the farmerId can create a profile.
-     * @allow (get, update, delete) - Authenticated user with UID matching the farmerId can read, update, and delete their profile.
-     * @deny (create, update, delete) - Authenticated user with UID not matching the farmerId cannot create, update, or delete the profile.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User with UID 'user_abc' can create a document with ID 'user_abc'.
+     * @allow (get) User with UID 'user_abc' can read their own profile at /farmers/user_abc.
+     * @deny (update) User with UID 'user_xyz' cannot update the profile at /farmers/user_abc.
+     * @principle Enforces document ownership.
      */
     match /farmers/{farmerId} {
-      // isOwner() is used for all paths under farmers/{farmerId}.
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      // isExistingOwner() is used for update and delete operations to confirm document existence.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && existsAfter(/databases/$(database)/documents/farmers/$(farmerId));
-      }
-
-      // isSignedIn() is used to check if a user is signed in.
       function isSignedIn() {
         return request.auth != null;
       }
 
+      function isOwner(farmerId) {
+        return isSignedIn() && request.auth.uid == farmerId;
+      }
+
       allow get: if isOwner(farmerId);
-      allow list: if false; // Disallow listing all farmers for privacy.
-      allow create: if isSignedIn() && request.auth.uid == farmerId;
+      allow list: if false;
+      allow create: if isOwner(farmerId);
+      allow update: if isOwner(farmerId);
+      allow delete: if isOwner(farmerId);
+    }
+
+    /**
+     * @description Controls access to livestock data for a specific farmer. Only the farmer can manage their livestock.
+     * @path /farmers/{farmerId}/livestock/{livestockId}
+     * @allow (create) User with UID 'user_abc' can create a livestock document under /farmers/user_abc/livestock/livestock_1.
+     * @allow (get) User with UID 'user_abc' can read a livestock document under /farmers/user_abc/livestock/livestock_1.
+     * @deny (update) User with UID 'user_xyz' cannot update a livestock document under /farmers/user_abc/livestock/livestock_1.
+     * @principle Enforces document ownership for nested resources.
+     */
+    match /farmers/{farmerId}/livestock/{livestockId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(farmerId) {
+        return isSignedIn() && request.auth.uid == farmerId;
+      }
+
+      function isExistingOwner(farmerId) {
+          return isOwner(farmerId) && resource != null;
+      }
+
+      allow get: if isOwner(farmerId);
+      allow list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.farmerId == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Controls access to health records for livestock. Only the farmer who owns the livestock can manage health records.
+     * @path /farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId}
+     * @allow (create) User with UID 'user_abc' can create a health record under /farmers/user_abc/livestock/livestock_1/healthRecords/record_1.
+     * @allow (get) User with UID 'user_abc' can read a health record under /farmers/user_abc/livestock/livestock_1/healthRecords/record_1.
+     * @deny (update) User with UID 'user_xyz' cannot update a health record under /farmers/user_abc/livestock/livestock_1/healthRecords/record_1.
+     * @principle Enforces document ownership for deeply nested resources.
+     */
+    match /farmers/{farmerId}/livestock/{livestockId}/healthRecords/{healthRecordId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(farmerId) {
+        return isSignedIn() && request.auth.uid == farmerId;
+      }
+
+      function isExistingOwner(farmerId) {
+          return isOwner(farmerId) && resource != null;
+      }
+
+      allow get: if isOwner(farmerId);
+      allow list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId);
       allow update: if isExistingOwner(farmerId);
       allow delete: if isExistingOwner(farmerId);
     }
 
     /**
-     * @description Controls access to animal data. Only the farmer who owns the animal can manage it.
-     * @path /farmers/{farmerId}/animals/{animalId}
-     * @allow (create) - Authenticated user with UID matching the farmerId can create an animal.
-     * @allow (get, update, delete) - Authenticated user with UID matching the farmerId can read, update, and delete the animal.
-     * @deny (create, update, delete) - Authenticated user with UID not matching the farmerId cannot create, update, or delete the animal.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
-     */
-    match /farmers/{farmerId}/animals/{animalId} {
-      allow get: if request.auth.uid == farmerId;
-      allow list: if false;
-      allow create: if request.auth.uid == farmerId;
-      allow update: if request.auth.uid == farmerId && existsAfter(/databases/$(database)/documents/farmers/$(farmerId)/animals/$(animalId));
-      allow delete: if request.auth.uid == farmerId && existsAfter(/databases/$(database)/documents/farmers/$(farmerId)/animals/$(animalId));
-    }
-
-    /**
-     * @description Controls access to disease predictions. Only the farmer who owns the animal can access its disease predictions.
-     * @path /farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId}
-     * @allow (create) - Authenticated user with UID matching the farmerId can create a disease prediction.
-     * @allow (get, update, delete) - Authenticated user with UID matching the farmerId can read, update, and delete the disease prediction.
-     * @deny (create, update, delete) - Authenticated user with UID not matching the farmerId cannot create, update, or delete the disease prediction.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
-     */
-    match /farmers/{farmerId}/animals/{animalId}/diseasePredictions/{diseasePredictionId} {
-      allow get: if request.auth.uid == farmerId;
-      allow list: if false;
-      allow create: if request.auth.uid == farmerId;
-      allow update: if request.auth.uid == farmerId && existsAfter(/databases/$(database)/documents/farmers/$(farmerId)/animals/$(animalId)/diseasePredictions/$(diseasePredictionId));
-      allow delete: if request.auth.uid == farmerId && existsAfter(/databases/$(database)/documents/farmers/$(farmerId)/animals/$(animalId)/diseasePredictions/$(diseasePredictionId));
-    }
-
-    /**
-     * @description Controls access to veterinarian profiles. Only the veterinarian can read and write their own profile.
+     * @description Controls access to veterinarian profiles.  Access control to vet profiles not yet defined.
      * @path /veterinarians/{veterinarianId}
-     * @allow (create) - Authenticated user with UID matching the veterinarianId can create a profile.
-     * @allow (get, update, delete) - Authenticated user with UID matching the veterinarianId can read, update, and delete their profile.
-     * @deny (create, update, delete) - Authenticated user with UID not matching the veterinarianId cannot create, update, or delete the profile.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (get)  Anyone can get a vet profile.
+     * @deny (create) No one can create a vet profile.
+     * @deny (update) No one can update a vet profile.
+     * @principle Placeholder for Veterinarian access control.
      */
     match /veterinarians/{veterinarianId} {
-      // isOwner() is used for all paths under veterinarians/{veterinarianId}.
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      // isExistingOwner() is used for update and delete operations to confirm document existence.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && existsAfter(/databases/$(database)/documents/veterinarians/$(veterinarianId));
-      }
-
-      // isSignedIn() is used to check if a user is signed in.
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get: if isOwner(veterinarianId);
-      allow list: if false; // Disallow listing all veterinarians for privacy.
-      allow create: if isSignedIn() && request.auth.uid == veterinarianId;
-      allow update: if isExistingOwner(veterinarianId);
-      allow delete: if isExistingOwner(veterinarianId);
-    }
-
-    /**
-     * @description Controls access to consultation data. Access is granted to the associated farmer or veterinarian.
-     * @path /consultations/{consultationId}
-     * @allow (get, list) - Authenticated user with UID matching the farmerId or veterinarianId can read and list consultations.
-     * @allow (create) - Authenticated user with UID matching the farmerId or veterinarianId can create a consultation.
-     * @allow (update, delete) - Authenticated user with UID matching the farmerId or veterinarianId can update and delete consultations.
-     * @deny (create, update, delete) - Authenticated user with UID not matching the farmerId or veterinarianId cannot create, update, or delete consultations.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
-     */
-    match /consultations/{consultationId} {
-      allow get: if request.auth.uid == resource.data.farmerId || request.auth.uid == resource.data.veterinarianId;
-      allow list: if false;
-      allow create: if request.auth.uid == request.resource.data.farmerId || request.auth.uid == request.resource.data.veterinarianId;
-      allow update: if request.auth.uid == resource.data.farmerId || request.auth.uid == resource.data.veterinarianId && existsAfter(/databases/$(database)/documents/consultations/$(consultationId));
-      allow delete: if request.auth.uid == resource.data.farmerId || request.auth.uid == resource.data.veterinarianId && existsAfter(/databases/$(database)/documents/consultations/$(consultationId));
+        allow get: if true;
+        allow list: if true;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
   }
 }
