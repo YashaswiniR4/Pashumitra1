@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle, MessageSquare, BriefcaseMedical } from "lucide-react";
+import { UploadCloud, X, Loader2, Stethoscope, AlertTriangle, MessageSquare, BriefcaseMedical, Video } from "lucide-react";
 import type { DetectLivestockDiseaseOutput } from "@/ai/flows/image-based-disease-detection";
 import { detectDisease, saveFeedback } from "../actions";
 import { FeedbackForm, type FeedbackData } from "./feedback-form";
@@ -247,7 +247,16 @@ export default function DiseaseScanForm() {
                                         <p className="text-sm text-muted-foreground">{vet.specialization}</p>
                                         <p className="text-xs text-muted-foreground">{vet.experience || 'N/A'} years experience</p>
                                     </div>
-                                    <Button disabled>Start Chat</Button>
+                                    <div className="flex flex-col sm:flex-row gap-2">
+                                        <Button variant="outline" size="sm" disabled>
+                                            <MessageSquare className="mr-2 h-4 w-4" />
+                                            Chat
+                                        </Button>
+                                        <Button variant="outline" size="sm" disabled>
+                                            <Video className="mr-2 h-4 w-4" />
+                                            Call
+                                        </Button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
