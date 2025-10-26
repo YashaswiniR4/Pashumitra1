@@ -14,6 +14,7 @@ import {
   MessageCircle,
   BrainCircuit,
   Users,
+  CalendarClock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,11 @@ const menuItems = [
     icon: Users,
     label: "Forum",
   },
+  {
+    href: "/dashboard/vaccinations",
+    icon: CalendarClock,
+    label: "Vaccinations",
+  },
 ];
 
 export function MainNav({
@@ -75,3 +81,5 @@ export function MainNav({
     </nav>
   );
 }
+
+    
