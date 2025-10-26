@@ -20,17 +20,20 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import Link from "next/link";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection } from "firebase/firestore";
 
 export function UserNav() {
   const firestore = useFirestore();
-  const alertsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'alerts');
-  }, [firestore]);
+  const { user, isUserLoading } = useUser();
 
-  const { data: notifications, isLoading } = useCollection(alertsQuery);
+  const alertsQuery = useMemoFirebase(() => {
+    // Only query for alerts if the user is loaded and authenticated
+    if (!firestore || isUserLoading || !user) return null;
+    return collection(firestore, 'alerts');
+  }, [firestore, user, isUserLoading]);
+
+  const { data: notifications, isLoading: areAlertsLoading } = useCollection(alertsQuery);
   const unreadCount = notifications?.filter(n => !(n as any).read).length || 0;
   
   return (
@@ -48,8 +51,8 @@ export function UserNav() {
         <PopoverContent align="end" className="w-80 p-0">
             <div className="p-3 font-medium border-b">Notifications</div>
             <div className="flex flex-col">
-              {isLoading && <div className="p-4 text-sm text-muted-foreground">Loading...</div>}
-              {!isLoading && notifications?.length === 0 && <div className="p-4 text-sm text-muted-foreground">No new notifications.</div>}
+              {(areAlertsLoading || isUserLoading) && <div className="p-4 text-sm text-muted-foreground">Loading...</div>}
+              {!(areAlertsLoading || isUserLoading) && notifications?.length === 0 && <div className="p-4 text-sm text-muted-foreground">No new notifications.</div>}
               {notifications?.map((notification: any) => (
                 <div key={notification.id} className={`p-3 border-b text-sm hover:bg-muted ${!notification.read ? 'bg-primary/5' : ''}`}>
                     <div className="flex items-start gap-3">
@@ -82,9 +85,9 @@ export function UserNav() {
         <DropdownMenuContent className="w-56" align="end" forceMount>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">Farmer</p>
+              <p className="text-sm font-medium leading-none">{user ? user.email || 'Farmer' : 'Guest'}</p>
               <p className="text-xs leading-none text-muted-foreground">
-                farmer@example.com
+                {user ? user.email : 'Not logged in'}
               </p>
             </div>
           </DropdownMenuLabel>
