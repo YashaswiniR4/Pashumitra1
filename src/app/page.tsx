@@ -17,7 +17,7 @@ const languages = [
 
 export default function LanguageSelectionPage() {
   const router = useRouter();
-  const { language, setLanguage, translations } = useLanguage();
+  const { language, setLanguage, translations, t } = useLanguage();
 
   const handleLanguageSelect = (langCode: string) => {
     setLanguage(langCode);
@@ -39,13 +39,13 @@ export default function LanguageSelectionPage() {
       <Card className="relative z-10 flex w-full max-w-lg flex-col items-center justify-center p-8 text-center shadow-2xl rounded-2xl">
         <Icons.logo className="h-20 w-20 mb-4 text-primary" />
         <h1 className="font-headline text-4xl font-bold text-foreground">
-          {translations.appTitle}
+          {t('appTitle')}
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
-          {translations.appSlogan}
+          {t('appSlogan')}
         </p>
         <CardHeader>
-          <CardTitle>{translations.selectLanguage}</CardTitle>
+          <CardTitle>{t('selectLanguage')}</CardTitle>
         </CardHeader>
         <CardContent className="w-full">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -55,7 +55,6 @@ export default function LanguageSelectionPage() {
                 variant={language === lang.code ? 'default' : 'outline'}
                 size="lg"
                 onClick={() => handleLanguageSelect(lang.code)}
-                disabled={lang.disabled}
                 className="w-full justify-center h-14 text-base"
               >
                 {lang.name}
@@ -64,7 +63,7 @@ export default function LanguageSelectionPage() {
           </div>
         </CardContent>
         <Button size="lg" className="mt-8 rounded-full w-full" onClick={handleProceed}>
-          {translations.proceed}
+          {t('proceed')}
         </Button>
       </Card>
     </div>
