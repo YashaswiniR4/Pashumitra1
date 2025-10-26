@@ -1,5 +1,6 @@
 
 import Image from "next/image";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -140,9 +141,11 @@ export default function DashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
+                    <Button asChild variant="ghost" size="icon">
+                      <Link href={`/dashboard/history/${item.id}`}>
                         <Eye className="h-4 w-4" />
                         <span className="sr-only">View Details</span>
+                      </Link>
                     </Button>
                   </TableCell>
                 </TableRow>
