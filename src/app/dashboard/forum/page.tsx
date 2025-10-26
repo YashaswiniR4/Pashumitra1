@@ -7,16 +7,19 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { PlusCircle, MessageSquare, ThumbsUp, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { formatDistanceToNow } from 'date-fns';
 
 export default function ForumPage() {
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
   const forumPostsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // Only fetch posts if the user is loaded and authenticated
+    if (!firestore || isUserLoading || !user) return null;
     return collection(firestore, 'forumPosts');
-  }, [firestore]);
+  }, [firestore, user, isUserLoading]);
 
   const { data: forumPosts, isLoading } = useCollection(forumPostsQuery);
 
@@ -34,13 +37,13 @@ export default function ForumPage() {
         </Button>
       </PageHeader>
       
-      {isLoading && (
+      {(isLoading || isUserLoading) && (
         <div className="flex justify-center items-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       )}
 
-      {!isLoading && forumPosts?.length === 0 && (
+      {!(isLoading || isUserLoading) && forumPosts?.length === 0 && (
         <Card className="flex flex-col items-center justify-center p-12 text-center">
             <CardTitle>No Posts Yet</CardTitle>
             <CardDescription className="mt-2">Be the first to start a conversation!</CardDescription>
@@ -48,7 +51,7 @@ export default function ForumPage() {
       )}
 
       <div className="space-y-6">
-        {forumPosts?.map((post: any) => (
+        {!isUserLoading && forumPosts?.map((post: any) => (
           <Link href={`/dashboard/forum/${post.id}`} key={post.id} className="block group">
             <Card className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader>
