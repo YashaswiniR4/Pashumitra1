@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -15,7 +16,7 @@ import { FeedbackForm, type FeedbackData } from "./feedback-form";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection } from "firebase/firestore";
 
 export default function DiseaseScanForm() {
@@ -27,11 +28,12 @@ export default function DiseaseScanForm() {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
 
   const vetsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user || isUserLoading) return null;
     return collection(firestore, 'vets');
-  }, [firestore]);
+  }, [firestore, user, isUserLoading]);
 
   const { data: vets, isLoading: vetsLoading } = useCollection(vetsQuery);
 
@@ -79,15 +81,20 @@ export default function DiseaseScanForm() {
   };
     
   const handleFeedbackSubmit = async (feedbackData: FeedbackData) => {
-    if (!result) return;
+    if (!result || !user) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "You must be logged in to submit feedback.",
+        });
+        return;
+    };
     
-    const placeholderUserId = 'user_placeholder_123';
-
     try {
       await saveFeedback({
         scanId: result.scanId,
         feedback: feedbackData,
-        userId: placeholderUserId,
+        userId: user.uid,
         imageUrl: preview || '',
         predictions: result.predictions,
       });
@@ -217,19 +224,19 @@ export default function DiseaseScanForm() {
                         </DialogDescription>
                         </DialogHeader>
                         <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
-                            {vetsLoading && (
+                            {(vetsLoading || isUserLoading) && (
                                 <div className="flex items-center justify-center p-8">
                                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                                 </div>
                             )}
-                            {!vetsLoading && vets && vets.length === 0 && (
+                            {!(vetsLoading || isUserLoading) && vets && vets.length === 0 && (
                                 <div className="text-center text-muted-foreground p-8">
                                     <BriefcaseMedical className="mx-auto h-12 w-12 text-gray-400" />
                                     <h3 className="mt-2 text-sm font-medium">No Veterinarians Available</h3>
                                     <p className="mt-1 text-sm">Please check back later.</p>
                                 </div>
                             )}
-                            {!vetsLoading && vets && vets.map((vet: any) => (
+                            {!(vetsLoading || isUserLoading) && vets && vets.map((vet: any) => (
                                 <div key={vet.id} className="flex items-center space-x-4 p-3 rounded-lg border hover:bg-muted">
                                     <Avatar className="h-14 w-14 border">
                                         <AvatarImage src={`https://picsum.photos/seed/${vet.id}/100/100`} alt={vet.name} data-ai-hint="doctor portrait" />
