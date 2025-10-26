@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Detects livestock diseases from an image and provides a confidence score.
@@ -19,11 +20,16 @@ const DetectLivestockDiseaseInputSchema = z.object({
 });
 export type DetectLivestockDiseaseInput = z.infer<typeof DetectLivestockDiseaseInputSchema>;
 
+const DiseasePredictionSchema = z.object({
+  disease: z.string().describe('The predicted disease.'),
+  confidence: z.number().describe('The confidence score of the prediction (0-1).'),
+});
+
 const DetectLivestockDiseaseOutputSchema = z.object({
-  diseasePrediction: z.string().describe('The predicted disease.'),
-  confidenceScore: z.number().describe('The confidence score of the prediction (0-1).'),
+  predictions: z.array(DiseasePredictionSchema).describe('A list of possible disease predictions.'),
 });
 export type DetectLivestockDiseaseOutput = z.infer<typeof DetectLivestockDiseaseOutputSchema>;
+
 
 export async function detectLivestockDisease(
   input: DetectLivestockDiseaseInput
@@ -37,14 +43,13 @@ const prompt = ai.definePrompt({
   output: {schema: DetectLivestockDiseaseOutputSchema},
   prompt: `You are an AI assistant that specializes in identifying livestock diseases from images.
 
-  Analyze the provided image and predict the potential disease affecting the livestock.
-  Also provide a confidence score (0-1) for your prediction.
+  Analyze the provided image and predict up to 3 potential diseases affecting the livestock.
+  For each prediction, provide a confidence score (0-1).
 
   Photo: {{media url=photoDataUri}}
 
   Ensure that the outputted JSON can be parsed.
-  Disease Prediction:
-  Confidence Score: `,
+  `,
 });
 
 const detectLivestockDiseaseFlow = ai.defineFlow(

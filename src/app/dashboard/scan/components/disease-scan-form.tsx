@@ -59,8 +59,6 @@ export default function DiseaseScanForm() {
     setError(null);
   };
 
-  const confidenceLevel = result ? Math.round(result.confidenceScore * 100) : 0;
-
   return (
     <Card>
       <form onSubmit={handleSubmit}>
@@ -113,23 +111,30 @@ export default function DiseaseScanForm() {
                 <CardTitle>AI Analysis Complete</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <h3 className="font-medium">Predicted Disease</h3>
-                  <p className="text-lg font-semibold text-primary">{result.diseasePrediction}</p>
-                </div>
-                <div>
-                  <h3 className="font-medium mb-1">Confidence Score</h3>
-                  <div className="flex items-center gap-2">
-                    <Progress value={confidenceLevel} className="w-[80%]" />
-                    <span className="font-mono text-sm font-medium">{confidenceLevel}%</span>
-                  </div>
+                <div className="space-y-4">
+                  {result.predictions.map((prediction, index) => {
+                    const confidenceLevel = Math.round(prediction.confidence * 100);
+                    return (
+                        <div key={index} className="p-4 border rounded-lg bg-background">
+                            <h3 className="font-medium">Predicted Disease</h3>
+                            <p className="text-lg font-semibold text-primary">{prediction.disease}</p>
+                            <div className="mt-2">
+                                <h3 className="font-medium mb-1 text-sm">Confidence Score</h3>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={confidenceLevel} className="w-[80%]" />
+                                    <span className="font-mono text-sm font-medium">{confidenceLevel}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                  })}
                 </div>
                 <Alert>
                     <Stethoscope className="h-4 w-4" />
                     <AlertTitle>Disclaimer</AlertTitle>
                     <AlertDescription>
                         This is an AI-generated prediction. Always consult a qualified veterinarian for an accurate diagnosis.
-                    </AlertDescription>
+                    </AI-generated-description>
                 </Alert>
               </CardContent>
               <CardFooter>
